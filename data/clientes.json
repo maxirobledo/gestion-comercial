@@ -1,0 +1,112 @@
+[
+  {
+    "dni": "33558688",
+    "nombre": "Maximiliano",
+    "apellido": "Robledo",
+    "direccion": "1 de mayo 248",
+    "ciudad": "Buenos Aires",
+    "telefono": "1157389215",
+    "correo": "maxirobledo@gmail.com",
+    "fechaCreacion": "2026-11-27T09:18:23.7096384-03:00",
+    "estaActivo": false
+  },
+  {
+    "dni": "52415610",
+    "nombre": "Antonio",
+    "apellido": "Robledo",
+    "direccion": "San Juan 414",
+    "ciudad": "Suipacha",
+    "telefono": "02324321332",
+    "correo": "anto12@gmail.com",
+    "fechaCreacion": "2026-11-27T09:19:04.9278113-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000001",
+    "nombre": "Lucía",
+    "apellido": "Méndez",
+    "direccion": "Calle de Ejemplo 101",
+    "ciudad": "Buenos Aires",
+    "telefono": "000-000-0001",
+    "correo": "cliente1@example.com",
+    "fechaCreacion": "2026-11-10T10:00:00-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000002",
+    "nombre": "Mateo",
+    "apellido": "Rojas",
+    "direccion": "Calle de Ejemplo 102",
+    "ciudad": "Córdoba",
+    "telefono": "000-000-0002",
+    "correo": "cliente2@example.com",
+    "fechaCreacion": "2026-11-11T10:00:00-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000003",
+    "nombre": "Sofía",
+    "apellido": "Acosta",
+    "direccion": "Calle de Ejemplo 103",
+    "ciudad": "Rosario",
+    "telefono": "000-000-0003",
+    "correo": "cliente3@example.com",
+    "fechaCreacion": "2026-11-12T10:00:00-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000004",
+    "nombre": "Joaquín",
+    "apellido": "Vega",
+    "direccion": "Calle de Ejemplo 104",
+    "ciudad": "Mendoza",
+    "telefono": "000-000-0004",
+    "correo": "cliente4@example.com",
+    "fechaCreacion": "2026-11-13T10:00:00-03:00",
+    "estaActivo": false
+  },
+  {
+    "dni": "99000005",
+    "nombre": "Valentina",
+    "apellido": "Sosa",
+    "direccion": "Calle de Ejemplo 105",
+    "ciudad": "La Plata",
+    "telefono": "000-000-0005",
+    "correo": "cliente5@example.com",
+    "fechaCreacion": "2026-11-14T10:00:00-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000006",
+    "nombre": "Bautista",
+    "apellido": "Herrera",
+    "direccion": "Calle de Ejemplo 106",
+    "ciudad": "Salta",
+    "telefono": "000-000-0006",
+    "correo": "cliente6@example.com",
+    "fechaCreacion": "2026-11-15T10:00:00-03:00",
+    "estaActivo": true
+  },
+  {
+    "dni": "99000007",
+    "nombre": "Camila",
+    "apellido": "Navarro",
+    "direccion": "Calle de Ejemplo 107",
+    "ciudad": "Mar del Plata",
+    "telefono": "000-000-0007",
+    "correo": "cliente7@example.com",
+    "fechaCreacion": "2026-11-16T10:00:00-03:00",
+    "estaActivo": false
+  },
+  {
+    "dni": "99000008",
+    "nombre": "Tomás",
+    "apellido": "Paz",
+    "direccion": "Calle de Ejemplo 108",
+    "ciudad": "San Miguel de Tucumán",
+    "telefono": "000-000-0008",
+    "correo": "cliente8@example.com",
+    "fechaCreacion": "2026-11-17T10:00:00-03:00",
+    "estaActivo": true
+  }
+]
