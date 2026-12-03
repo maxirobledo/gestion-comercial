@@ -1,4 +1,4 @@
-package cliente
+package model
 
 import (
 	"time"

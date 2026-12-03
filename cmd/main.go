@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"slices"
 	"strings"
 
 	menu "github.com/maxirobledo/gestion-comercial/internal/cli"
@@ -18,8 +17,6 @@ func main() {
 
 	const rutaClientes = "data/clientes.json"
 	lector := bufio.NewReader(os.Stdin)
-	var clienteActual, clienteEncontrado *cliente.Cliente
-	var dniBuscado string
 
 	clientes, err := fileops.CargarClientes(rutaClientes)
 	if err != nil {
@@ -60,30 +57,28 @@ func main() {
 				log.Printf("[ERROR] no se pudo guardar el cliente: %v", err)
 				continue
 			}
-			clienteActual = nuevoCliente
-			clientes = append(clientes, *clienteActual)
+
+			clientes = append(clientes, *nuevoCliente)
 			fmt.Println("Se creo un cliente exitosamente!")
 		case "2":
-			// if clienteActual == nil {
-			// 	fmt.Println("Cliente inexistente.")
-			// 	continue
-			// }
-			// menu.MostrarCliente(clienteActual)
+			if len(clientes) == 0 {
+				fmt.Println("No hay clientes registrados.")
+				continue
+			}
+
+			for i := range clientes {
+				menu.MostrarCliente(&clientes[i])
+			}
 		case "3":
-			dniBuscado, err := leerEntrada(lector, "Ingrese el DNI del cliente que desea eliminar: ")
+			dni, err := leerEntrada(lector, "Ingrese el DNI del cliente que desea eliminar: ")
 			if err != nil {
 				log.Printf("[ERROR] no se pudo leer el DNI: %v", err)
 				continue
 			}
 
-			actualizados := slices.Clone(clientes)
-			encontrado := cliente.BuscarPorDNI(actualizados, strings.TrimSpace(dniBuscado))
-			if encontrado == nil {
-				fmt.Println("Cliente inexistente.")
-				continue
-			}
-			if !encontrado.Desactivar() {
-				fmt.Println("El cliente ya está eliminado.")
+			actualizados, err := service.EliminarCliente(clientes, dni)
+			if err != nil {
+				log.Printf("[ERROR] %v", err)
 				continue
 			}
 
@@ -93,48 +88,45 @@ func main() {
 			}
 
 			clientes = actualizados
-			if clienteActual != nil && clienteActual.DNI == encontrado.DNI {
-				*clienteActual = *encontrado
-			}
 			fmt.Println("Cliente eliminado.")
+
 		case "4":
-			dniBuscado, err = leerEntrada(lector, "Ingrese el DNI del cliente que desea buscar: ")
+			dni, err := leerEntrada(lector, "Ingrese el DNI del cliente que desea buscar: ")
 			if err != nil {
 				log.Printf("[ERROR] no se pudo leer el dni: %v", err)
 				continue
 			}
 
-			clienteEncontrado = cliente.BuscarPorDNI(clientes, strings.TrimSpace(dniBuscado))
+			clienteEncontrado := cliente.BuscarPorDNI(clientes, strings.TrimSpace(dni))
 			if clienteEncontrado == nil {
 				fmt.Println("Cliente inexistente")
 			} else {
 				menu.MostrarCliente(clienteEncontrado)
 			}
 		case "5":
-			dniBuscado, err := leerEntrada(lector, "Ingrese el DNI del cliente que desea modificar: ")
+			dni, err := leerEntrada(lector, "Ingrese el DNI del cliente que desea modificar: ")
 			if err != nil {
 				log.Printf("[ERROR] no se pudo leer el DNI: %v", err)
 				continue
 			}
 
-			actualizados := slices.Clone(clientes)
-			encontrado := cliente.BuscarPorDNI(actualizados, strings.TrimSpace(dniBuscado))
-			if encontrado == nil {
-				fmt.Println("Cliente inexistente")
+			actual := cliente.BuscarPorDNI(clientes, strings.TrimSpace(dni))
+			if actual == nil {
+				fmt.Println("Cliente inexistente.")
 				continue
 			}
 
-			editado, err := leerCambiosCliente(lector, *encontrado)
+			nuevosDatos, err := leerCambiosCliente(lector, *actual)
 			if err != nil {
 				log.Printf("[ERROR] no se pudieron leer los cambios: %v", err)
 				continue
 			}
-			err = service.ValidarDatosCliente(editado)
+
+			actualizados, err := service.ModificarCliente(clientes, dni, nuevosDatos)
 			if err != nil {
 				log.Printf("[ERROR] %v", err)
 				continue
 			}
-			*encontrado = editado
 
 			if err := fileops.GuardarClientes(rutaClientes, actualizados); err != nil {
 				log.Printf("[ERROR] no se pudieron guardar los cambios: %v", err)
@@ -142,9 +134,6 @@ func main() {
 			}
 
 			clientes = actualizados
-			if clienteActual != nil && clienteActual.DNI == editado.DNI {
-				*clienteActual = editado
-			}
 			fmt.Println("Cliente actualizado.")
 		case "9":
 			fmt.Println("¡Adiós!")
@@ -177,33 +166,33 @@ func obtenerDatosCliente(lector *bufio.Reader) (string, string, string, string, 
 	return valores[0], valores[1], valores[2], valores[3], valores[4], valores[5], valores[6], nil
 }
 
-func leerCambiosCliente(lector *bufio.Reader, c cliente.Cliente) (cliente.Cliente, error) {
+func leerCambiosCliente(lector *bufio.Reader, actual cliente.Cliente) (service.DatosCliente, error) {
 	fmt.Println("Presioná Enter para conservar el valor actual.")
 
+	var datos service.DatosCliente
 	campos := []struct {
-		nombre string
-		valor  *string
+		nombre  string
+		actual  string
+		destino *string
 	}{
-		{"Nombre", &c.Nombre},
-		{"Apellido", &c.Apellido},
-		{"Dirección", &c.Direccion},
-		{"Ciudad", &c.Ciudad},
-		{"Teléfono", &c.Telefono},
-		{"Correo electrónico", &c.Correo},
+		{"Nombre", actual.Nombre, &datos.Nombre},
+		{"Apellido", actual.Apellido, &datos.Apellido},
+		{"Dirección", actual.Direccion, &datos.Direccion},
+		{"Ciudad", actual.Ciudad, &datos.Ciudad},
+		{"Teléfono", actual.Telefono, &datos.Telefono},
+		{"Correo electrónico", actual.Correo, &datos.Correo},
 	}
 
 	for _, campo := range campos {
-		prompt := fmt.Sprintf("%s [%s]: ", campo.nombre, *campo.valor)
+		prompt := fmt.Sprintf("%s [%s]: ", campo.nombre, campo.actual)
 		entrada, err := leerEntrada(lector, prompt)
 		if err != nil {
-			return c, err
+			return service.DatosCliente{}, err
 		}
-		if valor := strings.TrimSpace(entrada); valor != "" {
-			*campo.valor = valor
-		}
+		*campo.destino = entrada
 	}
 
-	return c, nil
+	return datos, nil
 }
 
 func leerEntrada(lector *bufio.Reader, campo string) (string, error) {

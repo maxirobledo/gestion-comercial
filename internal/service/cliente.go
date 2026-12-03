@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"slices"
 	"strings"
 
 	cliente "github.com/maxirobledo/gestion-comercial/internal/model"
@@ -41,4 +42,57 @@ func ValidarDatosCliente(c cliente.Cliente) error {
 		return errors.New("DNI, nombre, apellido, teléfono y correo son obligatorios")
 	}
 	return nil
+}
+
+func EliminarCliente(clientes []cliente.Cliente, dni string) ([]cliente.Cliente, error) {
+	dni = strings.TrimSpace(dni)
+	if dni == "" {
+		return nil, errors.New("el DNI no puede estar vacío")
+	}
+
+	actualizados := slices.Clone(clientes)
+	encontrado := cliente.BuscarPorDNI(actualizados, dni)
+	if encontrado == nil {
+		return nil, errors.New("cliente inexistente")
+	}
+	if !encontrado.Desactivar() {
+		return nil, errors.New("el cliente ya está eliminado")
+	}
+
+	return actualizados, nil
+}
+
+func ModificarCliente(clientes []cliente.Cliente, dni string, nuevosDatos DatosCliente) ([]cliente.Cliente, error) {
+	dni = strings.TrimSpace(dni)
+	if dni == "" {
+		return nil, errors.New("el DNI no puede estar vacío")
+	}
+
+	actualizados := slices.Clone(clientes)
+	encontrado := cliente.BuscarPorDNI(actualizados, dni)
+	if encontrado == nil {
+		return nil, errors.New("cliente inexistente")
+	}
+
+	campos := []struct {
+		actual *string
+		nuevo  string
+	}{
+		{&encontrado.Nombre, nuevosDatos.Nombre},
+		{&encontrado.Apellido, nuevosDatos.Apellido},
+		{&encontrado.Direccion, nuevosDatos.Direccion},
+		{&encontrado.Ciudad, nuevosDatos.Ciudad},
+		{&encontrado.Telefono, nuevosDatos.Telefono},
+		{&encontrado.Correo, nuevosDatos.Correo},
+	}
+	for _, campo := range campos {
+		if valor := strings.TrimSpace(campo.nuevo); valor != "" {
+			*campo.actual = valor
+		}
+	}
+
+	if err := ValidarDatosCliente(*encontrado); err != nil {
+		return nil, err
+	}
+	return actualizados, nil
 }
