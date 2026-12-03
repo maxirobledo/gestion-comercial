@@ -8,8 +8,6 @@ import (
 	"os"
 	"path/filepath"
 
-	cliente "/internal/model"
-
 	cliente "github.com/maxirobledo/gestion-comercial/internal/model"
 )
 

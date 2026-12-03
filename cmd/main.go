@@ -11,6 +11,7 @@ import (
 	menu "github.com/maxirobledo/gestion-comercial/internal/cli"
 	"github.com/maxirobledo/gestion-comercial/internal/fileops"
 	cliente "github.com/maxirobledo/gestion-comercial/internal/model"
+	service "github.com/maxirobledo/gestion-comercial/internal/service"
 )
 
 func main() {
@@ -41,17 +42,20 @@ func main() {
 				log.Fatalf("[ERROR] %v", err)
 			}
 
-			dni = strings.TrimSpace(dni)
-			clienteEncontrado := cliente.BuscarPorDNI(clientes, dni)
-			if clienteEncontrado != nil {
-				log.Printf("[ERROR] DNI existente. No es posible crear cliente")
-				continue
-			}
-			nuevoCliente, err := cliente.Crear(dni, nombre, apellido, direccion, ciudad, telefono, correo)
+			nuevoCliente, err := service.CrearCliente(clientes, service.DatosCliente{
+				DNI:       dni,
+				Nombre:    nombre,
+				Apellido:  apellido,
+				Direccion: direccion,
+				Ciudad:    ciudad,
+				Telefono:  telefono,
+				Correo:    correo,
+			})
 			if err != nil {
 				log.Printf("[ERROR] %v", err)
 				continue
 			}
+
 			if err := fileops.WriteStructToFile(nuevoCliente, rutaClientes); err != nil {
 				log.Printf("[ERROR] no se pudo guardar el cliente: %v", err)
 				continue
@@ -97,6 +101,7 @@ func main() {
 			dniBuscado, err = leerEntrada(lector, "Ingrese el DNI del cliente que desea buscar: ")
 			if err != nil {
 				log.Printf("[ERROR] no se pudo leer el dni: %v", err)
+				continue
 			}
 
 			clienteEncontrado = cliente.BuscarPorDNI(clientes, strings.TrimSpace(dniBuscado))
@@ -122,6 +127,11 @@ func main() {
 			editado, err := leerCambiosCliente(lector, *encontrado)
 			if err != nil {
 				log.Printf("[ERROR] no se pudieron leer los cambios: %v", err)
+				continue
+			}
+			err = service.ValidarDatosCliente(editado)
+			if err != nil {
+				log.Printf("[ERROR] %v", err)
 				continue
 			}
 			*encontrado = editado

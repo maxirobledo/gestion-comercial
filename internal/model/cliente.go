@@ -1,7 +1,6 @@
 package cliente
 
 import (
-	"fmt"
 	"time"
 )
 
@@ -17,12 +16,7 @@ type Cliente struct {
 	EstaActivo    bool      `json:"estaActivo"`
 }
 
-func Crear(dni string, nombre string, apellido string, direccion string, ciudad string, telefono string, correo string) (*Cliente, error) {
-
-	if dni == "" || nombre == "" || apellido == "" || telefono == "" || correo == "" {
-		return nil, fmt.Errorf("Los campos DNI, nombre, apellido, telefono y correo son obligatorios")
-	}
-
+func Crear(dni string, nombre string, apellido string, direccion string, ciudad string, telefono string, correo string) *Cliente {
 	return &Cliente{
 		DNI:           dni,
 		Nombre:        nombre,
@@ -33,7 +27,7 @@ func Crear(dni string, nombre string, apellido string, direccion string, ciudad 
 		Correo:        correo,
 		FechaCreacion: time.Now(),
 		EstaActivo:    true,
-	}, nil
+	}
 
 }
 
