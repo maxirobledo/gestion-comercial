@@ -1,9 +1,9 @@
-package menu
+package cli
 
 import (
 	"fmt"
 
-	cliente "maxirobledo.com/gestion-de-clientes/internal/model"
+	cliente "github.com/maxirobledo/gestion-comercial/internal/model"
 )
 
 func PresentarOpciones() {

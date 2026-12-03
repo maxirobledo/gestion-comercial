@@ -108,5 +108,16 @@
     "correo": "cliente8@example.com",
     "fechaCreacion": "2026-11-17T10:00:00-03:00",
     "estaActivo": true
+  },
+  {
+    "dni": "9999",
+    "nombre": "Elza",
+    "apellido": "Pantarroyo",
+    "direccion": "laone y chile",
+    "ciudad": "La Plata",
+    "telefono": "1115919191",
+    "correo": "patoniato@gmail.com",
+    "fechaCreacion": "2026-12-02T23:56:52.6505804-03:00",
+    "estaActivo": true
   }
 ]
