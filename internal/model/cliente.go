@@ -38,12 +38,3 @@ func (c *Cliente) Desactivar() bool {
 	c.EstaActivo = false
 	return true
 }
-
-func BuscarPorDNI(clientes []Cliente, dni string) *Cliente {
-	for c := range clientes {
-		if clientes[c].DNI == dni {
-			return &clientes[c]
-		}
-	}
-	return nil
-}

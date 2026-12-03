@@ -92,7 +92,7 @@ func main() {
 				continue
 			}
 
-			clienteEncontrado := cliente.BuscarPorDNI(clientes, strings.TrimSpace(dni))
+			clienteEncontrado := service.BuscarPorDNI(clientes, dni)
 			if clienteEncontrado == nil {
 				fmt.Println("Cliente inexistente")
 			} else {
@@ -105,7 +105,7 @@ func main() {
 				continue
 			}
 
-			actual := cliente.BuscarPorDNI(clientes, strings.TrimSpace(dni))
+			actual := service.BuscarPorDNI(clientes, dni)
 			if actual == nil {
 				fmt.Println("Cliente inexistente.")
 				continue

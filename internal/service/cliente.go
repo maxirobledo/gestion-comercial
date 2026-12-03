@@ -26,7 +26,7 @@ func CrearCliente(clientes []cliente.Cliente, datos DatosCliente) (*cliente.Clie
 	if err := ValidarDatosCliente(*nuevo); err != nil {
 		return nil, err
 	}
-	if cliente.BuscarPorDNI(clientes, nuevo.DNI) != nil {
+	if BuscarPorDNI(clientes, nuevo.DNI) != nil {
 		return nil, errors.New("el DNI ya está registrado")
 	}
 
@@ -51,7 +51,7 @@ func EliminarCliente(clientes []cliente.Cliente, dni string) ([]cliente.Cliente,
 	}
 
 	actualizados := slices.Clone(clientes)
-	encontrado := cliente.BuscarPorDNI(actualizados, dni)
+	encontrado := BuscarPorDNI(actualizados, dni)
 	if encontrado == nil {
 		return nil, errors.New("cliente inexistente")
 	}
@@ -69,7 +69,7 @@ func ModificarCliente(clientes []cliente.Cliente, dni string, nuevosDatos DatosC
 	}
 
 	actualizados := slices.Clone(clientes)
-	encontrado := cliente.BuscarPorDNI(actualizados, dni)
+	encontrado := BuscarPorDNI(actualizados, dni)
 	if encontrado == nil {
 		return nil, errors.New("cliente inexistente")
 	}
@@ -95,4 +95,14 @@ func ModificarCliente(clientes []cliente.Cliente, dni string, nuevosDatos DatosC
 		return nil, err
 	}
 	return actualizados, nil
+}
+
+func BuscarPorDNI(clientes []cliente.Cliente, dni string) *cliente.Cliente {
+	dni = strings.TrimSpace(dni)
+	for c := range clientes {
+		if clientes[c].DNI == dni {
+			return &clientes[c]
+		}
+	}
+	return nil
 }
