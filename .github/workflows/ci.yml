@@ -1,0 +1,58 @@
+
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build application
+        run: |
+          set -euo pipefail
+
+          echo "[INFO] Starting build"
+          go version
+          go build ./...
+          echo "[INFO] Build successful"
+
+  unit_test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+
+          echo "[INFO] Starting unit tests"
+          go test -v -count=1 ./...
+          echo "[INFO] Unit tests successful"
