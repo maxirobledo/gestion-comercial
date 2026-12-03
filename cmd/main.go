@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 
 	menu "github.com/maxirobledo/gestion-comercial/internal/cli"
@@ -34,31 +35,25 @@ func main() {
 
 		switch strings.TrimSpace(opcion) {
 		case "1":
-			dni, nombre, apellido, direccion, ciudad, telefono, correo, err := obtenerDatosCliente(lector)
+			datos, err := obtenerDatosCliente(lector)
 			if err != nil {
 				log.Fatalf("[ERROR] %v", err)
 			}
 
-			nuevoCliente, err := service.CrearCliente(clientes, service.DatosCliente{
-				DNI:       dni,
-				Nombre:    nombre,
-				Apellido:  apellido,
-				Direccion: direccion,
-				Ciudad:    ciudad,
-				Telefono:  telefono,
-				Correo:    correo,
-			})
+			nuevoCliente, err := service.CrearCliente(clientes, datos)
 			if err != nil {
 				log.Printf("[ERROR] %v", err)
 				continue
 			}
 
-			if err := fileops.WriteStructToFile(nuevoCliente, rutaClientes); err != nil {
+			actualizados := append(slices.Clone(clientes), *nuevoCliente)
+
+			if err := fileops.GuardarClientes(rutaClientes, actualizados); err != nil {
 				log.Printf("[ERROR] no se pudo guardar el cliente: %v", err)
 				continue
 			}
 
-			clientes = append(clientes, *nuevoCliente)
+			clientes = actualizados
 			fmt.Println("Se creo un cliente exitosamente!")
 		case "2":
 			if len(clientes) == 0 {
@@ -144,26 +139,29 @@ func main() {
 	}
 }
 
-func obtenerDatosCliente(lector *bufio.Reader) (string, string, string, string, string, string, string, error) {
-	campos := [...]string{
-		"DNI del cliente: ",
-		"Nombre: ",
-		"Apellido: ",
-		"Dirección: ",
-		"Ciudad: ",
-		"Teléfono: ",
-		"Correo electrónico: ",
+func obtenerDatosCliente(lector *bufio.Reader) (service.DatosCliente, error) {
+	var datos service.DatosCliente
+	campos := [...]struct {
+		prompt  string
+		destino *string
+	}{
+		{"DNI del cliente: ", &datos.DNI},
+		{"Nombre: ", &datos.Nombre},
+		{"Apellido: ", &datos.Apellido},
+		{"Dirección: ", &datos.Direccion},
+		{"Ciudad: ", &datos.Ciudad},
+		{"Teléfono: ", &datos.Telefono},
+		{"Correo electrónico: ", &datos.Correo},
 	}
-	var valores [len(campos)]string
-	for i, campo := range campos {
-		valor, err := leerEntrada(lector, campo)
+	for _, campo := range campos {
+		valor, err := leerEntrada(lector, campo.prompt)
 		if err != nil {
-			return "", "", "", "", "", "", "", err
+			return service.DatosCliente{}, err
 		}
-		valores[i] = valor
+		*campo.destino = valor
 	}
 
-	return valores[0], valores[1], valores[2], valores[3], valores[4], valores[5], valores[6], nil
+	return datos, nil
 }
 
 func leerCambiosCliente(lector *bufio.Reader, actual cliente.Cliente) (service.DatosCliente, error) {
